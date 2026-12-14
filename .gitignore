@@ -1,0 +1,7 @@
+data/raw/
+.env
+__pycache__/
+.venv/
+data/interim/
+*:Zone.Identifier
+.pytest_cache/
