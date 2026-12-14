@@ -110,6 +110,16 @@ leche, preparaciones), unos US$ 4–5 M por mes. No se incluye (ver la entrada 2
 - El texto automático sale de una plantilla (`src/tablero.py`), sin IA. Nunca dice "mejoró la mezcla".
 - Streamlit muestra los nulos como "None" aunque el Styler los formatee: en las tablas, los US$/t vacíos se pasan
   a texto "—".
+- Dos pestañas: **Descomposición** (todo lo anterior) y **Cómo se calcula** (la fórmula, qué es cada término, qué
+  dice cada barra y cómo leerlo; texto fijo, sin números de los datos). Las definiciones de las barras salen de
+  `DEFINICIONES` en `src/tablero.py`, las mismas del tooltip.
+
+## Puntos a mejorar
+- **Lectura de un destino en el detalle de un producto.** La columna "volumen del producto" de una fila es lo que
+  le habría tocado al destino si mantenía su porción (crece con el total del producto), y la caída o suba real de
+  sus toneladas queda partida entre esa columna y "mezcla de destinos". Ejemplo: LPE → Argelia, ene–nov 2026
+  contra 2025, muestra volumen +19 M aunque sus toneladas cayeron 24,5%; el volumen real es +19 − 90 = −71 M. Una
+  opción es agregar la columna "volumen de la celda" (volumen del producto + mezcla de destinos).
 
 ## Estructura
 ```

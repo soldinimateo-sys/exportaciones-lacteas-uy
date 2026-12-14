@@ -313,5 +313,12 @@ Todos los números salen de los scripts del repo (`scripts/`, `src/`). Ninguno e
 - **Valor unitario no es precio.** El "efecto precio" es el cambio del valor por tonelada de cada producto en cada
   destino. Mezcla calidades, presentaciones (por ejemplo, tipos de queso dentro de 0406) y contratos pactados con
   anterioridad. No es un precio de mercado.
+- **Un destino suelto se lee en dos columnas.** En el detalle de un producto, la columna "volumen del producto" de
+  cada destino es lo que le habría tocado si mantenía su porción del producto, y el cambio de esa porción va a
+  "mezcla de destinos". El cambio real de toneladas del destino es la suma de las dos. Ejemplo: LPE → Argelia en
+  enero–noviembre de 2026 contra 2025 bajó de 76.095 t a 57.427 t (−24,5%), con una porción del LPE que pasó de
+  49,7% a 34,8%; muestra volumen del producto +19 M y mezcla de destinos −90 M, es decir −71 M por volumen. La
+  descomposición está pensada para el total, donde cada columna tiene sentido propio; para un destino suelto la
+  lectura no es directa. Queda como punto a mejorar.
 - **Mezcla dentro de "Otros".** Los destinos agrupados en "Otros" (entrada 4.2) se tratan como un solo destino.
   Un cambio de composición entre ellos aparece como efecto precio de "Otros".
