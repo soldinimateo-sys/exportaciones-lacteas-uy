@@ -26,10 +26,12 @@ Especificación completa: `docs/proceso/01_prompt_inicial.md`.
   - al cerrar cada fase se agrega `docs/proceso/NN_decisiones_faseX.md` (hallazgo → decisión).
 
 ## Estado
-- Fase 0 (verificar la fuente): cerrada (commit 4e60e8e).
+- Fase 0 (verificar la fuente): cerrada.
 - Fase 1 (ingesta y base): cerrada.
 - Fase 2 (descomposición LMDI): cerrada.
-- Fase 3 (dashboard): hecha. **Esperando el OK del usuario.** La fase 4 (despliegue) se hace solo si la pide.
+- Fase 3 (dashboard): cerrada, con la pestaña "Cómo se calcula".
+- README completo: escrito; los hallazgos los redacta el usuario (los números se verifican con código).
+- La fase 4 (despliegue) se hace solo si la pide el usuario.
 
 ## Fuente: lo verificado (fase 0)
 FTP anónimo `ftp://ftp.aduanas.gub.uy/DUA%20Diarios%20XML/`. Doc oficial: `docs/fuente/FormatoDUADiariosPublicos.htm`
