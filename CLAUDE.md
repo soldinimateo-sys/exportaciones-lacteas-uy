@@ -27,7 +27,8 @@ Especificación completa: `docs/proceso/01_prompt_inicial.md`.
 
 ## Estado
 - Fase 0 (verificar la fuente): cerrada (commit 4e60e8e).
-- Fase 1 (ingesta y base): hecha. **Esperando el OK del usuario para la fase 2.**
+- Fase 1 (ingesta y base): cerrada.
+- Fase 2 (descomposición LMDI): hecha. **Esperando el OK del usuario para la fase 3.**
 
 ## Fuente: lo verificado (fase 0)
 FTP anónimo `ftp://ftp.aduanas.gub.uy/DUA%20Diarios%20XML/`. Doc oficial: `docs/fuente/FormatoDUADiariosPublicos.htm`
@@ -87,6 +88,16 @@ leche, preparaciones), unos US$ 4–5 M por mes. No se incluye (ver la entrada 2
 - `cargas.usd_excluido_subregimen` es un flujo (cuenta cada vez que un DUA aparece en un ing o un mod), no un
   stock. Lo que hay hoy excluido está en `data/control/excluidos_subregimen.csv`.
 
+## Método (fase 2)
+- La identidad es V = Q × s_p × s_d|p × p, producto primero, con LMDI-I aditivo; no deja residuo. El drill-down de
+  un producto usa 3 efectos y coincide con la suma por destino de los 4.
+- **Ceros: límite exacto (ε → 0), no ε fijo.** Una celda de un solo período va entera a mezcla de destinos, o a
+  mezcla de productos si el producto falta entero. Con ε = 1e-10 se inflaba el efecto precio (ver la entrada 4.3
+  de `docs/decisiones-datos.md`).
+- Los destinos con < 1% de las toneladas del producto en los dos períodos se agrupan en "Otros" (parámetro).
+- Unidad: kilos. Litros solo si hay `factor_litros` para todos los productos (hoy ninguno).
+- Las cantidades van en toneladas (en LMDI da lo mismo que kilos) y los valores en US$.
+
 ## Estructura
 ```
 data/raw/            (gitignored) zips del FTP: dm/ mensuales y datos_basicos/
@@ -95,6 +106,8 @@ data/interim/        (gitignored) salida de reproducir_historia.py
 src/dua_xml.py       lectura en streaming de los zip mensuales (sin datos del exportador)
 src/descarga.py      descarga por FTP (ftplib, modo pasivo)
 src/cargar.py        ingesta a Postgres (Ing → Mod → Anu, mes a mes, una transacción por mes)
+src/lmdi.py          descomposición LMDI (4 efectos, drill-down de 3, agrupación en "Otros")
+src/consultas.py     celdas producto × destino de dos períodos desde la base
 db/schema.sql        esquema y vistas (idempotente; lo aplica src.cargar)
 tests/               pytest; los tests de ingesta usan la base lacteos_test en el mismo servidor
 docs/decisiones-datos.md  registro de decisiones sobre los datos

@@ -219,8 +219,82 @@ Todos los números salen de los scripts del repo (`scripts/`, `src/`). Ninguno e
 
 ## 4. Método
 
-(Se completa en la fase 2: agrupación de destinos chicos en "Otros", tratamiento de ceros en LMDI, kilos contra
-litros equivalentes.)
+### 4.1 Identidad de cuatro factores, producto primero
+- **Qué decidimos.** La facturación de cada celda (producto × destino) se escribe como
+  V = Q × s_p × s_d|p × p:
+  - **Q:** la cantidad total exportada;
+  - **s_p:** la participación del producto en esa cantidad;
+  - **s_d|p:** la participación del destino dentro del producto;
+  - **p:** el valor unitario de la celda.
+
+  La variación se reparte con LMDI-I aditivo (media logarítmica), que no deja residuo: en los datos reales, la
+  suma de los efectos difiere de ΔV en menos de US$ 0,000001.
+
+  Cada efecto se lee así:
+  - **Escala:** cuánto explica que se exportara más o menos cantidad total.
+  - **Mezcla de productos:** cuánto explica el cambio de composición entre productos con distinto valor por kilo.
+  - **Mezcla de destinos:** cuánto explica el cambio de destinos dentro de cada producto.
+  - **Precio:** cuánto explica el cambio del valor unitario de cada producto en cada destino.
+
+  "Volumen del producto" es escala + mezcla de productos: lo que explica el cambio de toneladas de ese producto.
+- **Qué descartamos.** La vista con destino primero (V = Q × s_d × s_p|d × p): está fuera de alcance, y para una
+  láctea la pregunta natural es primero qué se vendió y después a dónde.
+
+### 4.2 Destinos chicos agrupados en "Otros"
+- **Qué encontramos.** Hay muchos destinos chicos que aparecen y desaparecen entre períodos. En enero–septiembre de
+  2026 contra 2025 hay 176 celdas, y 62 existen en un solo período.
+- **Qué decidimos.** Dentro de cada producto, los destinos con menos del **1% de las toneladas del producto en los
+  dos períodos** se agrupan en "Otros"; el umbral es un parámetro. Un destino que supera el umbral en al menos
+  un período se mantiene. Con el 1%:
+
+  | Comparación | Celdas | De un solo período | Toneladas en "Otros" |
+  |---|---|---|---|
+  | Ene–Sep 2026 vs 2025 | 176 → 79 | 62 → 9 | 8,0% en A, 6,3% en B |
+  | 12 meses a sep-26 vs anteriores | 190 → 73 | 65 → 6 | 7,6% en A, 6,8% en B |
+  | Sep 2026 vs Sep 2025 | 100 → 76 | 55 → 38 | 4,9% en A, 2,6% en B |
+
+- **Qué descartamos.** No agrupar: llena la tabla de destinos sin peso y de celdas de un solo período, que son
+  justamente las más difíciles de repartir (entrada 4.3).
+
+### 4.3 Celdas que existen en un solo período: límite exacto
+- **Qué encontramos.** Una celda que existe en un solo período (un destino ganado o perdido) no tiene precio ni
+  participación en el otro, y los logaritmos del método no se pueden calcular. La solución estándar (Ang y Liu,
+  2007) reemplaza los ceros por un número diminuto ε. Eso inventa un precio de ε/ε = 1 US$/t para el período sin
+  ventas, y una parte del destino ganado o perdido termina en el efecto precio:
+  - **Ejemplo mínimo:** Argelia igual en A y B, y Senegal aparece en B al mismo precio. Ningún precio cambió, pero
+    con ε = 1e-10 el efecto precio da +US$ 0,09 M sobre una variación de +0,4 M.
+  - **Manteca a Rusia:** 1.975 t (US$ 12,8 M) en enero–septiembre de 2025 y cero en 2026. Con ε = 1e-10, US$ 2,85 M
+    de esa pérdida se atribuyen a precio.
+  - **En total, enero–septiembre de 2026 contra 2025:** ε = 1e-10 pasa US$ 3,4 M de mezcla de destinos a precio,
+    sobre una variación total de −10,6 M.
+
+  Achicar ε no lo resuelve, porque la convergencia es logarítmica: con ε = 1e-300 todavía se escapa algo más
+  del 1%.
+- **Qué decidimos.** Usar el **límite exacto** del método de Ang y Liu cuando ε tiende a 0, que se conoce de
+  antemano:
+  - una celda de un solo período va **entera a mezcla de destinos**;
+  - si el producto entero falta en un período, va **entera a mezcla de productos**;
+  - las demás celdas se calculan con LMDI normal.
+
+  La suma sigue siendo exactamente ΔV. Un test verifica que la versión literal con ε se acerca a este resultado a
+  medida que ε → 0. Con el límite exacto, enero–septiembre de 2026 contra 2025 queda: ΔV −10,6 M = escala +30,4,
+  mezcla de productos +1,8, mezcla de destinos +1,3 y precio −44,1.
+- **Qué descartamos.** ε = 1e-10 fijo, como indicaba la especificación original: contamina el efecto precio cada
+  vez que se gana o se pierde un destino.
+
+### 4.4 Kilos o litros equivalentes
+- **Qué encontramos.**
+  - La cantidad puede medirse en kilos (f_p = 1) o en litros de leche equivalentes (f_p = litros por kilo de cada
+    producto).
+  - Cambiar la unidad mueve escala y mezcla de productos por separado, pero no su suma (volumen del producto), ni
+    la mezcla de destinos, ni el precio (verificado con tests).
+  - La tabla `productos` tiene `factor_litros` vacío para todos los productos: no hay todavía una fuente de factores
+    verificada.
+  - Además, LPD y manteca son **coproductos** de la misma leche (la grasa va a manteca, el resto a LPD). Sumarles
+    litros equivalentes a los dos cuenta dos veces la misma leche.
+- **Qué decidimos.** Por ahora solo kilos. La opción de litros queda en el código y se habilita solo si hay factor
+  para todos los productos, con su fuente en `fuente_factor`.
+- **Qué descartamos.** Inventar factores, o usar uno solo para todo.
 
 ---
 
@@ -236,5 +310,8 @@ litros equivalentes.)
   ínfimo (entrada 2.1).
 - **Total más chico que el de INALE.** El universo 0401–0406 deja afuera preparaciones del capítulo 19 que INALE
   incluye en su total (entrada 3.3).
-- **Valor unitario no es precio.** El valor por tonelada de un producto mezcla calidades, presentaciones y
-  contratos pactados con anterioridad. No es un precio de mercado.
+- **Valor unitario no es precio.** El "efecto precio" es el cambio del valor por tonelada de cada producto en cada
+  destino. Mezcla calidades, presentaciones (por ejemplo, tipos de queso dentro de 0406) y contratos pactados con
+  anterioridad. No es un precio de mercado.
+- **Mezcla dentro de "Otros".** Los destinos agrupados en "Otros" (entrada 4.2) se tratan como un solo destino.
+  Un cambio de composición entre ellos aparece como efecto precio de "Otros".
