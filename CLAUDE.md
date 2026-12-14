@@ -28,7 +28,8 @@ Especificación completa: `docs/proceso/01_prompt_inicial.md`.
 ## Estado
 - Fase 0 (verificar la fuente): cerrada (commit 4e60e8e).
 - Fase 1 (ingesta y base): cerrada.
-- Fase 2 (descomposición LMDI): hecha. **Esperando el OK del usuario para la fase 3.**
+- Fase 2 (descomposición LMDI): cerrada.
+- Fase 3 (dashboard): hecha. **Esperando el OK del usuario.** La fase 4 (despliegue) se hace solo si la pide.
 
 ## Fuente: lo verificado (fase 0)
 FTP anónimo `ftp://ftp.aduanas.gub.uy/DUA%20Diarios%20XML/`. Doc oficial: `docs/fuente/FormatoDUADiariosPublicos.htm`
@@ -98,6 +99,18 @@ leche, preparaciones), unos US$ 4–5 M por mes. No se incluye (ver la entrada 2
 - Unidad: kilos. Litros solo si hay `factor_litros` para todos los productos (hoy ninguno).
 - Las cantidades van en toneladas (en LMDI da lo mismo que kilos) y los valores en US$.
 
+## Dashboard (fase 3)
+- Atajos de período: mes contra el mismo mes del año anterior, acumulado del año, 12 meses móviles y
+  personalizado. Por defecto excluye el mes incompleto y avisa si el período tiene meses provisorios.
+- **Cascada de efectos desde cero:** arranca en 0, pasa por los cuatro efectos y termina en ΔV. La facturación de
+  A y de B va como números arriba del gráfico. No se usa eje cortado: deformaba las barras de A y B (una
+  diferencia de 0,9% se veía como de 8%). Lo mismo en el drill-down.
+- Colores de la guía de visualización (par divergente validado): azul suma, rojo resta, gris totales. Las celdas
+  destacadas llevan fondo amarillo y ★, para no depender solo del color.
+- El texto automático sale de una plantilla (`src/tablero.py`), sin IA. Nunca dice "mejoró la mezcla".
+- Streamlit muestra los nulos como "None" aunque el Styler los formatee: en las tablas, los US$/t vacíos se pasan
+  a texto "—".
+
 ## Estructura
 ```
 data/raw/            (gitignored) zips del FTP: dm/ mensuales y datos_basicos/
@@ -108,6 +121,8 @@ src/descarga.py      descarga por FTP (ftplib, modo pasivo)
 src/cargar.py        ingesta a Postgres (Ing → Mod → Anu, mes a mes, una transacción por mes)
 src/lmdi.py          descomposición LMDI (4 efectos, drill-down de 3, agrupación en "Otros")
 src/consultas.py     celdas producto × destino de dos períodos desde la base
+src/tablero.py       lógica del dashboard sin Streamlit: períodos, texto automático, celdas destacadas, Excel
+app/dashboard.py     dashboard Streamlit + Plotly (lee con el usuario de solo lectura, DATABASE_URL_RO)
 db/schema.sql        esquema y vistas (idempotente; lo aplica src.cargar)
 tests/               pytest; los tests de ingesta usan la base lacteos_test en el mismo servidor
 docs/decisiones-datos.md  registro de decisiones sobre los datos
@@ -124,7 +139,9 @@ Base y carga:
 - `.venv/bin/python -m src.cargar --desde 2024-01 --descargar`: baja del FTP y carga todo, unos 5 minutos.
 - Cron diario: `.venv/bin/python -m src.cargar --desde <mes anterior> --descargar`.
 - `.venv/bin/python scripts/control_inale.py`: tabla de control → `data/control/control_inale_base.csv`.
-- `.venv/bin/python -m pytest -q`.
+- `.venv/bin/python -m pytest -q`. `tests/test_dashboard.py` corre el dashboard sin interfaz (AppTest) si la
+  base está cargada.
+- Dashboard: `.venv/bin/streamlit run app/dashboard.py` (configuración en `.streamlit/config.toml`).
 
 Fase 0 (reproducible):
 1. `.venv/bin/python -m src.descarga --desde 2024-01`: baja los mensuales a `data/raw/dm/`.
